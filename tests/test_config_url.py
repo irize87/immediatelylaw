@@ -6,6 +6,7 @@
 폴백돼야 한다(예외·Crash 없이)."""
 import json
 import os
+import time
 
 from immediatelylaw import config as cfgmod
 from immediatelylaw.config import Config, clean_base_url
@@ -102,7 +103,9 @@ def test_api_ip_denial_is_not_offline(tmp_path):
 
     d = Database(str(tmp_path / "v.db"))
     try:
-        d.set_meta("data_ver", "202611181800")
+        # fresh stamp: verify() only calls data 'current' within 7 days,
+        # a hard-coded date turns this test into a time bomb.
+        d.set_meta("data_ver", time.strftime("%Y%m%d") + "1800")
         res = {"found": True, "source": "local", "law_name": "민법",
                "art_no": "1", "body": "x", "mst": 1,
                "enforced": "20260101", "pending": 0}
@@ -124,7 +127,9 @@ def test_network_error_stays_offline(tmp_path):
 
     d = Database(str(tmp_path / "v.db"))
     try:
-        d.set_meta("data_ver", "202611181800")
+        # fresh stamp: verify() only calls data 'current' within 7 days,
+        # a hard-coded date turns this test into a time bomb.
+        d.set_meta("data_ver", time.strftime("%Y%m%d") + "1800")
         res = {"found": True, "source": "local", "law_name": "민법",
                "art_no": "1", "body": "x", "mst": 1,
                "enforced": "20260101", "pending": 0}
